@@ -1,0 +1,148 @@
+import "../styles/Navbar.css";
+import { useState } from "react";
+import { canSeeMenu } from "../roleMenus";
+import {
+  FileSpreadsheet,
+  ShoppingBag,
+  Boxes,
+  BarChart3,
+  ChevronDown,
+  Users,
+} from "lucide-react";
+
+export default function Navbar({ currentMenu = "order", onSelectMenu, currentUser, onLogout, onOpenSettings }) {
+  const [isOpen, setIsOpen] = useState(false);
+
+  // รายการเมนูหลักทั้ง 5 เมนู พร้อม Badge แสดงจำนวน
+  const menuList = [
+    // { id: "overview", label: "Overview", icon: LayoutDashboard }, // ปิดไว้ชั่วคราว
+    { id: "order", label: "Orders", icon: ShoppingBag },
+    { id: "packing", label: "Packing", icon: Boxes },
+    { id: "file", label: "File Manager", icon: FileSpreadsheet },
+    { id: "dashboard", label: "Dashboard", icon: BarChart3 },
+    // เฉพาะ admin
+    ...(currentUser?.role === "admin"
+      ? [{ id: "accounts", label: "User Management", icon: Users }]
+      : []),
+  ].filter((m) => canSeeMenu(currentUser?.role, m.id));
+
+  return (
+    <>
+      {/* 1. เมนูแถบข้างสีน้ำเงิน Haier Brand Blue (#0C5CA8) ระดับ Enterprise พร้อม Gradient สง่างาม */}
+      <aside className="sidebar-root">
+        <div>
+          {/* ส่วนหัวแบรนด์: โลโก้และชื่อระบบ Spare Part Tracking */}
+          <div className="sidebar-brand">
+            <div className="sidebar-logo">
+              SP
+            </div>
+            <div>
+              <div className="sidebar-brand-text">
+                <h2 className="sidebar-brand-title">
+                  Spare Part Tracking
+                </h2>
+              </div>
+              {/* <p className="sidebar-brand-subtitle">Haier Thailand</p> */}
+            </div>
+          </div>
+
+          {/* รายการเมนูทั้ง 5 รายการ */}
+          <p className="sidebar-section-label">เมนู</p>
+          <div className="sidebar-nav">
+            {/*  */}
+            {menuList.map((item) => {
+              const Icon = item.icon;
+              const isActive = currentMenu === item.id;
+
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => onSelectMenu(item.id)}
+                  className={`sidebar-nav-item group ${isActive ? "sidebar-nav-item-active" : ""}`}
+                >
+                  <div className="navbar-flex-col">
+                    <div
+                      className={`sidebar-nav-icon-wrap ${isActive ? "sidebar-nav-icon-wrap-active" : ""}`}
+                    >
+                      <Icon className="sidebar-nav-icon" />
+                    </div>
+                    <span>{item.label}</span>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </aside>
+
+      {/* 2. แถบสีขาวด้านบน (Glassmorphism Top Bar) */}
+      <header className="topbar-root">
+        {/* ฝั่งซ้าย: Breadcrumbs & วันที่ปัจจุบัน */}
+        <div className="navbar-flex-col">
+          <div className="topbar-breadcrumb">
+            <span className="topbar-breadcrumb-home">หน้าหลัก</span>
+            <span className="topbar-breadcrumb-sep">/</span>
+            <span className="topbar-breadcrumb-current">
+              {menuList.find((m) => m.id === currentMenu)?.label || "Overview"}
+            </span>
+          </div>
+        </div>
+
+        {/* ฝั่งขวา: Profile */}
+        <div className="topbar-right">
+          <div className="topbar-divider"></div>
+
+          {/* ปุ่มโปรไฟล์ Admin พร้อม Dropdown */}
+          <div className="navbar-relative">
+            <button
+              type="button"
+              onClick={() => setIsOpen(!isOpen)}
+              className="profile-button"
+            >
+              <div className="profile-avatar">
+                {(currentUser?.name || "Admin").substring(0, 2).toUpperCase()}
+              </div>
+              <div className="profile-info">
+                <p className="profile-name">
+                  {currentUser?.name || "Admin"}
+                </p>
+              </div>
+              <ChevronDown className="profile-menu-icon" />
+            </button>
+
+            {/* เมนู Dropdown */}
+            {isOpen && (
+              <>
+                <div className="profile-backdrop" onClick={() => setIsOpen(false)} />
+                <div className="profile-dropdown animate-in fade-in">
+                  <div className="profile-dropdown-header">
+                    <p className="profile-dropdown-name">{currentUser?.name || "Admin Staff"}</p>
+                    <p className="profile-dropdown-username">{currentUser?.roleNameEn || ""} · {currentUser?.id || ""}</p>
+                  </div>
+                  <button
+                    onClick={() => {
+                      setIsOpen(false);
+                      if (onOpenSettings) onOpenSettings();
+                    }}
+                    className="profile-dropdown-item"
+                  >
+                    ตั้งค่าผู้ใช้</button>
+                  <hr className="profile-dropdown-divider" />
+                  <button
+                    onClick={() => {
+                      setIsOpen(false);
+                      if (onLogout) onLogout();
+                    }}
+                    className="profile-logout-button"
+                  >
+                    ออกจากระบบ
+                  </button>
+                </div>
+              </>
+            )}
+          </div>
+        </div>
+      </header>
+    </>
+  );
+}

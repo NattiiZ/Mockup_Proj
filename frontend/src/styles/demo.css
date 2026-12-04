@@ -1,0 +1,223 @@
+/* ===== Demo theme: เรียบ ๆ อ่านง่าย ไม่หวือหวา =====
+   ไฟล์นี้ override สไตล์เดิมทั้งหมด — ลบ import ใน main.jsx เพื่อกลับไปหน้าตาเดิม */
+
+/* ไม่มีเงา, ไม่มี gradient, ไม่มีขยับตอน hover, ไม่มี animation */
+*,
+*::before,
+*::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  animation: none !important;
+  backdrop-filter: none !important;
+}
+.animate-spin { animation: spin 1s linear infinite !important; }
+
+[class*="gradient"],
+[class*="from-"] {
+  background-image: none !important;
+}
+
+[class*="hover\:-translate"]:hover,
+[class*="card"]:hover {
+  transform: none !important;
+}
+
+/* มุมโค้งพอดี ๆ */
+.rounded-2xl, .rounded-3xl,
+[class*="-card"], [class*="-section"], [class*="-modal"], [class*="-dialog"] {
+  border-radius: 8px !important;
+}
+
+body {
+  background: #f5f6f8;
+  color: #222;
+}
+
+/* การ์ด: ขาว + ขอบเทาบาง */
+[class*="-card"],
+.file-section {
+  background: #fff !important;
+  border: 1px solid #dde1e6 !important;
+}
+
+/* ===== Sidebar: พื้นขาว ตัวหนังสือเข้ม ===== */
+.sidebar-root {
+  background: #fff !important;
+  color: #222 !important;
+  border-right: 1px solid #dde1e6;
+}
+.sidebar-logo {
+  background: #0C5CA8 !important;
+  color: #fff !important;
+  border-radius: 6px !important;
+}
+.sidebar-brand-title,
+.sidebar-user-name { color: #222 !important; }
+.sidebar-section-label,
+.sidebar-user-role,
+.sidebar-version { color: #888 !important; }
+
+.sidebar-nav-item {
+  color: #444 !important;
+  border-radius: 6px !important;
+}
+.sidebar-nav-item:hover { background: #f0f2f5 !important; color: #222 !important; }
+.sidebar-nav-icon-wrap { color: #666 !important; }
+
+.sidebar-nav-item-active,
+.sidebar-nav-item-active:hover {
+  background: #e8f0fa !important;
+  color: #0C5CA8 !important;
+}
+.sidebar-nav-icon-wrap-active { background: transparent !important; color: #0C5CA8 !important; }
+
+.sidebar-bottom { border-top-color: #e5e7eb !important; }
+.sidebar-user-card { background: #f5f6f8 !important; border-radius: 6px !important; }
+.sidebar-user-avatar { background: #0C5CA8 !important; color: #fff !important; }
+.sidebar-online-dot { border-color: #fff !important; }
+
+/* Topbar */
+.topbar-root { background: #fff !important; border-bottom-color: #dde1e6 !important; }
+.topbar-breadcrumb-current {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+
+/* ไอคอนสีในการ์ด: ให้เป็นสีเดียว เรียบ ๆ */
+.overview-action-icon {
+  background: #e8f0fa !important;
+  color: #0C5CA8 !important;
+}
+
+/* ===== Login: พื้นเทาอ่อน การ์ดขาว ===== */
+.login-page {
+  background: #f5f6f8 !important;
+}
+.login-page > *:not(.login-card):not(:has(.login-card)) {
+  display: none !important; /* ซ่อน blob/วงกลมตกแต่ง */
+}
+.login-card {
+  background: #fff !important;
+  border: 1px solid #dde1e6 !important;
+}
+.login-logo {
+  background: #0C5CA8 !important;
+  border: none !important;
+  border-radius: 8px !important;
+}
+.login-submit-button {
+  background: #0C5CA8 !important;
+  border-radius: 6px !important;
+}
+.login-submit-button:hover { background: #0a4d8c !important; }
+
+/* ===== ตัดของที่ไม่จำเป็น: โลโก้ ไอคอนตกแต่ง ===== */
+.sidebar-logo,
+.login-logo,
+.sidebar-nav-icon-wrap,
+.sidebar-section-label,
+.sidebar-online-dot,
+.topbar-date-icon,
+.topbar-breadcrumb,
+.profile-menu-icon,
+h1 > svg, h2 > svg, h3 > svg,
+[class*="title"] svg,
+[class*="header"] [class*="-icon"]:not(button) {
+  display: none !important;
+}
+.sidebar-nav-item { padding: 8px 12px !important; }
+
+/* ===== ปุ่ม: เรียบ ๆ แบบปุ่มทั่วไป ===== */
+button, .action-button, [class*="-button"], [class*="btn"] {
+  border-radius: 4px !important;
+  font-weight: 500 !important;
+  transition: none !important;
+  transform: none !important;
+  letter-spacing: normal !important;
+}
+button:active { transform: none !important; }
+/* ไอคอนในปุ่มที่มีข้อความ -> ซ่อน เหลือแค่ตัวหนังสือ */
+button:has(> span, > :not(svg)) > svg,
+button > svg + span:empty { display: none !important; }
+/* ปุ่มสีอ่อน (พื้นจาง) -> ขาว ขอบเทา */
+button[class*="bg-"][class*="-50"],
+button[class*="bg-white"],
+.preview, .download, .refresh-button {
+  background: #fff !important;
+  border: 1px solid #ccc !important;
+}
+
+/* ===== ช่องกรอก/ค้นหา: กล่องธรรมดา ===== */
+input:not([type="checkbox"]):not([type="radio"]),
+textarea,
+select {
+  background: #fff !important;
+  border: 1px solid #bbb !important;
+  border-radius: 3px !important;
+  outline: none !important;
+  transition: none !important;
+  font-weight: 400 !important;
+  color: #222 !important;
+}
+input:not([type="checkbox"]):not([type="radio"]):focus,
+textarea:focus,
+select:focus {
+  border-color: #0C5CA8 !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+}
+/* ไอคอนในช่องกรอก (แว่นขยาย, รูปคน, กุญแจ) -> ซ่อน แล้วชิดซ้ายปกติ */
+.login-input-icon-wrap,
+[class*="search"] > svg,
+.relative > svg.absolute:first-child,
+.relative > .absolute.left-0,
+.relative > [class*="left-3"]:not(input) { display: none !important; }
+.login-input-username,
+.login-input-password,
+input[class*="pl-9"], input[class*="pl-10"], input[class*="pl-8"] {
+  padding-left: 10px !important;
+}
+.login-field-label { font-weight: 500 !important; }
+.order-category-select {
+  border: 1px solid #bbb !important;
+  font-weight: 500 !important;
+  color: #222 !important;
+}
+.order-category-arrow { color: #666 !important; }
+
+/* ===== ตาราง: เส้นตารางธรรมดา ===== */
+.order-table-container {
+  border: 1px solid #bbb !important;
+  border-radius: 0 !important;
+}
+table { border-collapse: collapse !important; }
+th, td {
+  border: 1px solid #ddd !important;
+  padding: 6px 8px !important;
+  font-size: 12px !important;
+}
+th, thead th, .order-table-container thead th {
+  background: #eee !important;
+  color: #333 !important;
+  font-weight: 600 !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+}
+tr:hover, .order-row:hover { background: transparent !important; }
+tbody tr:nth-child(even) { background: #fafafa; }
+td [class*="rounded-full"] { border-radius: 3px !important; } /* ป้ายสถานะ */
+.order-table-container::-webkit-scrollbar-thumb { background: #aaa !important; border-radius: 0 !important; }
+
+/* ===== ปุ่มที่มีตัวหนังสือ: ไม่มีไอคอน ===== */
+button[data-has-text] svg:not(.animate-spin),
+a[data-has-text] svg:not(.animate-spin) {
+  display: none !important;
+}
+
+/* ===== ฟอนต์ธรรมดาของระบบทั้งเว็บ ===== */
+:root, body, button, input, select, textarea, table, th, td,
+h1, h2, h3, h4, h5, h6, p, span, strong, div, a, label, li {
+  font-family: Tahoma, "Segoe UI", Arial, sans-serif !important;
+  letter-spacing: normal !important;
+}
+.font-black, .font-extrabold { font-weight: 700 !important; }

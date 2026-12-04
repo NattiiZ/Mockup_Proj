@@ -1,0 +1,313 @@
+diff --git a/frontend/index.html b/frontend/index.html
+index 7a6ef56..67f6afa 100644
+--- a/frontend/index.html
++++ b/frontend/index.html
+@@ -6,11 +6,6 @@
+   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+   <title>Spare Part - Tracking</title>
+-  <link rel="preconnect" href="https://fonts.googleapis.com">
+-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+-  <link
+-    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap"
+-    rel="stylesheet">
+ </head>
+ 
+ <body class="bg-slate-50/80 text-slate-800 antialiased font-sans">
+diff --git a/frontend/src/App.jsx b/frontend/src/App.jsx
+index d962fa2..6235eed 100644
+--- a/frontend/src/App.jsx
++++ b/frontend/src/App.jsx
+@@ -40,7 +40,7 @@ function App() {
+   }, [currentUser]);
+ 
+   // เมนูปัจจุบันที่เลือกอยู่: overview, file, order, packing, dashboard
+-  const [currentMenu, setCurrentMenu] = useState("overview");
++  const [currentMenu, setCurrentMenu] = useState("order");
+ 
+   useEffect(() => {
+     // ลบข้อมูลของ login แบบจำลองเดิม
+@@ -80,7 +80,7 @@ function App() {
+ 
+   const handleLogin = (user) => {
+     setNotice("");
+-    setCurrentMenu("overview");
++    setCurrentMenu("order");
+     setCurrentUser(user);
+   };
+ 
+@@ -142,6 +142,11 @@ function App() {
+         onSelectMenu={setCurrentMenu}
+         currentUser={currentUser}
+         onLogout={handleLogout}
++        onOpenSettings={() =>
++          currentUser.role === "admin"
++            ? setCurrentMenu("accounts")
++            : alert("หน้าตั้งค่าผู้ใช้ยังไม่เปิดใช้งาน")
++        }
+       />
+ 
+       {/* เนื้อหาหน้าเว็บ ขยับหลบเมนูซ้าย ml-[200px] ตามขนาดเมนูใหม่ */}
+diff --git a/frontend/src/main.jsx b/frontend/src/main.jsx
+index e88baf2..3d4170e 100644
+--- a/frontend/src/main.jsx
++++ b/frontend/src/main.jsx
+@@ -2,6 +2,8 @@ import { StrictMode } from 'react'
+ import { createRoot } from 'react-dom/client'
+ 
+ import './index.css'
++import './styles/demo.css'
++import './demoTweaks.js'
+ import App from './App.jsx'
+ 
+ 
+diff --git a/frontend/src/pages/Dropdown.jsx b/frontend/src/pages/Dropdown.jsx
+index 93d3fc5..f2412ae 100644
+--- a/frontend/src/pages/Dropdown.jsx
++++ b/frontend/src/pages/Dropdown.jsx
+@@ -1,9 +1,4 @@
+-import "../styles/Dropdown.css";
+-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+-import { Check, ChevronDown } from "lucide-react";
+-
+-// dropdown แทน <select> ที่ตกแต่งรายการไม่ได้
+-// เมนูใช้ position: fixed จึงไม่ถูกตัดเมื่ออยู่ในตารางที่ overflow
++// dropdown แบบเรียบ ๆ ใช้ <select> ของเบราว์เซอร์
+ // options: [{ value, label }]
+ export default function Dropdown({
+   options,
+@@ -12,100 +7,23 @@ export default function Dropdown({
+   placeholder = "เลือก",
+   disabled = false,
+   title,
+-  icon: Icon,
+   className = "",
+   highlight = false,
+ }) {
+-  const [open, setOpen] = useState(false);
+-  const [pos, setPos] = useState(null);
+-  const triggerRef = useRef(null);
+-  const menuRef = useRef(null);
+-  const selected = options.find((o) => o.value === value);
+-
+-  // วางเมนูใต้ปุ่ม (หรือเหนือปุ่มถ้าที่ด้านล่างไม่พอ)
+-  useLayoutEffect(() => {
+-    if (!open) return;
+-    const place = () => {
+-      const r = triggerRef.current.getBoundingClientRect();
+-      const menuH = Math.min(options.length * 36 + 12, 240);
+-      const below = window.innerHeight - r.bottom > menuH + 8;
+-      setPos({
+-        left: r.left,
+-        width: Math.max(r.width, 160),
+-        top: below ? r.bottom + 6 : r.top - menuH - 6,
+-      });
+-    };
+-    place();
+-    window.addEventListener("resize", place);
+-    window.addEventListener("scroll", place, true);
+-    return () => {
+-      window.removeEventListener("resize", place);
+-      window.removeEventListener("scroll", place, true);
+-    };
+-  }, [open, options.length]);
+-
+-  useEffect(() => {
+-    if (!open) return;
+-    const close = (e) => {
+-      if (!triggerRef.current?.contains(e.target) && !menuRef.current?.contains(e.target)) setOpen(false);
+-    };
+-    const onKey = (e) => e.key === "Escape" && setOpen(false);
+-    document.addEventListener("mousedown", close);
+-    document.addEventListener("keydown", onKey);
+-    return () => {
+-      document.removeEventListener("mousedown", close);
+-      document.removeEventListener("keydown", onKey);
+-    };
+-  }, [open]);
++  const hasValue = options.some((o) => o.value === value);
+ 
+   return (
+-    <>
+-      <button
+-        ref={triggerRef}
+-        type="button"
+-        disabled={disabled}
+-        title={title}
+-        onClick={() => setOpen((o) => !o)}
+-        aria-haspopup="listbox"
+-        aria-expanded={open}
+-        className={`dropdown-trigger ${open ? "dropdown-trigger-open" : ""} ${highlight ? "dropdown-trigger-highlight" : ""} ${className}`}
+-      >
+-        {Icon && <Icon className="dropdown-icon" />}
+-        <span className={selected ? "dropdown-value" : "dropdown-placeholder"}>
+-          {selected ? selected.label : placeholder}
+-        </span>
+-        <ChevronDown className={`dropdown-chevron ${open ? "rotate-180" : ""}`} />
+-      </button>
+-
+-      {open && pos && (
+-        <ul
+-          ref={menuRef}
+-          role="listbox"
+-          className="dropdown-menu"
+-          style={{ top: pos.top, left: pos.left, minWidth: pos.width }}
+-        >
+-          {options.map((o) => {
+-            const active = o.value === value;
+-            return (
+-              <li key={o.value}>
+-                <button
+-                  type="button"
+-                  role="option"
+-                  aria-selected={active}
+-                  onClick={() => {
+-                    onChange(o.value);
+-                    setOpen(false);
+-                  }}
+-                  className={`dropdown-option ${active ? "dropdown-option-active" : ""}`}
+-                >
+-                  <span>{o.label}</span>
+-                  {active && <Check className="dropdown-check" />}
+-                </button>
+-              </li>
+-            );
+-          })}
+-        </ul>
+-      )}
+-    </>
++    <select
++      value={hasValue ? value : ""}
++      onChange={(e) => onChange(e.target.value)}
++      disabled={disabled}
++      title={title}
++      className={`border border-gray-300 rounded px-2 py-1 text-xs bg-white disabled:opacity-60 ${highlight ? "bg-yellow-50 border-yellow-400" : ""} ${className}`}
++    >
++      {!hasValue && <option value="" disabled>{placeholder}</option>}
++      {options.map((o) => (
++        <option key={o.value} value={o.value}>{o.label}</option>
++      ))}
++    </select>
+   );
+ }
+diff --git a/frontend/src/pages/Navbar.jsx b/frontend/src/pages/Navbar.jsx
+index d2d470e..4453c4e 100644
+--- a/frontend/src/pages/Navbar.jsx
++++ b/frontend/src/pages/Navbar.jsx
+@@ -1,24 +1,19 @@
+ import "../styles/Navbar.css";
+ import { useState } from "react";
+ import {
+-  LayoutDashboard,
+   FileSpreadsheet,
+   ShoppingBag,
+   Boxes,
+   BarChart3,
+   ChevronDown,
+-  Settings,
+-  LogOut,
+-  Calendar,
+   Users,
+ } from "lucide-react";
+ 
+-export default function Navbar({ currentMenu = "overview", onSelectMenu, currentUser, onLogout }) {
++export default function Navbar({ currentMenu = "order", onSelectMenu, currentUser, onLogout, onOpenSettings }) {
+   const [isOpen, setIsOpen] = useState(false);
+ 
+   // รายการเมนูหลักทั้ง 5 เมนู พร้อม Badge แสดงจำนวน
+   const menuList = [
+-    { id: "overview", label: "Overview", icon: LayoutDashboard },
+     { id: "order", label: "Orders", icon: ShoppingBag },
+     { id: "packing", label: "Packing Station", icon: Boxes },
+     { id: "file", label: "File Manager", icon: FileSpreadsheet },
+@@ -71,48 +66,11 @@ export default function Navbar({ currentMenu = "overview", onSelectMenu, current
+                     </div>
+                     <span>{item.label}</span>
+                   </div>
+-
+-                  {item.badge && (
+-                    <span
+-                      className={`text-[10px] px-2 py-0.5 rounded-full font-semibold transition ${
+-                        isActive
+-                          ? "bg-sky-400 text-[#031b34] font-bold"
+-                          : "bg-blue-900/60 text-blue-300 border border-blue-700/40"
+-                      }`}
+-                    >
+-                      {item.badge}
+-                    </span>
+-                  )}
+                 </button>
+               );
+             })}
+           </div>
+         </div>
+-
+-        {/* ส่วนท้ายเมนู: แสดงสถานะระบบและผู้ใช้ */}
+-        <div className="sidebar-bottom">
+-          <div className="sidebar-user-card">
+-            <div className="navbar-relative">
+-              <div className="sidebar-user-avatar">
+-                {(currentUser?.name || "Admin").substring(0, 2).toUpperCase()}
+-              </div>
+-              <span className="sidebar-online-dot"></span>
+-            </div>
+-            <div className="sidebar-user-info">
+-              <p className="sidebar-user-name">
+-                {currentUser?.name || "Admin System"}
+-              </p>
+-              <p className="sidebar-user-role">
+-                {currentUser?.roleNameTh ||
+-                  (currentUser?.role === "packer"
+-                  ? "Packing Officer"
+-                  : currentUser?.role === "saler"
+-                  ? "Sales Officer"
+-                  : "Administrator")}
+-              </p>
+-            </div>
+-          </div>
+-        </div>
+       </aside>
+ 
+       {/* 2. แถบสีขาวด้านบน (Glassmorphism Top Bar) */}
+@@ -126,17 +84,6 @@ export default function Navbar({ currentMenu = "overview", onSelectMenu, current
+               {menuList.find((m) => m.id === currentMenu)?.label || "Overview"}
+             </span>
+           </div>
+-
+-          <div className="topbar-date">
+-            <Calendar className="topbar-date-icon" />
+-            <span>
+-              {new Date().toLocaleDateString("th-TH-u-ca-gregory", {
+-                day: "numeric",
+-                month: "long",
+-                year: "numeric",
+-              })}
+-            </span>
+-          </div>
+         </div>
+ 
+         {/* ฝั่งขวา: Profile */}
+@@ -173,12 +120,11 @@ export default function Navbar({ currentMenu = "overview", onSelectMenu, current
+                   <button
+                     onClick={() => {
+                       setIsOpen(false);
+-                      if (onLogout) onLogout();
++                      if (onOpenSettings) onOpenSettings();
+                     }}
+                     className="profile-dropdown-item"
+                   >
+-                    <Settings className="profile-menu-icon" /> สลับบัญชีผู้ใช้  
+-                  </button>
++                    ตั้งค่าผู้ใช้</button>
+                   <hr className="profile-dropdown-divider" />
+                   <button
+                     onClick={() => {
+@@ -187,7 +133,7 @@ export default function Navbar({ currentMenu = "overview", onSelectMenu, current
+                     }}
+                     className="profile-logout-button"
+                   >
+-                    <LogOut className="profile-logout-icon" /> ออกจากระบบ
++                    ออกจากระบบ
+                   </button>
+                 </div>
+               </>
